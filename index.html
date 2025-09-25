@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha D&D 5e</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .dice-btn {
+            width: 25px;
+            height: 25px;
+            font-size: 12px;
+            padding: 0;
+            border-radius: 50%;
+        }
+        .ability-score {
+            width: 60px;
+            text-align: center;
+        }
+        .modifier {
+            font-size: 0.8em;
+            color: #666;
+        }
+        .character-image {
+            width: 150px;
+            height: 200px;
+            object-fit: cover;
+            border: 2px solid #dee2e6;
+        }
+        .skill-row {
+            border-bottom: 1px solid #f0f0f0;
+            padding: 3px 0;
+        }
+        .proficiency-circle {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            border: 1px solid #000;
+            display: inline-block;
+            margin-right: 5px;
+            cursor: pointer;
+        }
+        .proficient {
+            background-color: #000;
+        }
+        .hp-section {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        .spell-slot {
+            width: 30px;
+            height: 30px;
+            border: 2px solid #007bff;
+            border-radius: 50%;
+            margin: 2px;
+            cursor: pointer;
+            display: inline-block;
+        }
+        .spell-slot.used {
+            background-color: #dc3545;
+            border-color: #dc3545;
+        }
+        .equipment-item {
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 8px;
+            margin: 3px 0;
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid py-3">
+        <!-- Header -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <h2 class="text-center">Ficha de Personagem D&D 5e</h2>
+                <div class="text-end">
+                    <button class="btn btn-outline-primary btn-sm me-2" onclick="exportCharacter()">
+                        <i class="fas fa-download"></i> Exportar
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('importFile').click()">
+                        <i class="fas fa-upload"></i> Importar
+                    </button>
+                    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importCharacter(event)">
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Coluna Esquerda - Informações Básicas -->
+            <div class="col-md-4">
+                <!-- Imagem e Info Básica -->
+                <div class="card mb-3">
+                    <div class="card-body text-center">
+                        <img id="characterImage" src="https://via.placeholder.com/150x200?text=Personagem" 
+                             alt="Personagem" class="character-image mb-3">
+                        <input type="file" id="imageUpload" accept="image/*" style="display:none" onchange="loadImage(event)">
+                        <button class="btn btn-outline-secondary btn-sm mb-3" onclick="document.getElementById('imageUpload').click()">
+                            Alterar Imagem
+                        </button>
+                        
+                        <div class="row">
+                            <div class="col-12 mb-2">
+                                <input type="text" class="form-control text-center" id="characterName" placeholder="Nome do Personagem">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <select class="form-select" id="characterClass" onchange="updateClassFeatures()">
+                                    <option value="">Classe</option>
+                                    <option value="artificer">Artífice</option>
+                                    <option value="barbarian">Bárbaro</option>
+                                    <option value="bard">Bardo</option>
+                                    <option value="cleric">Clérigo</option>
+                                    <option value="druid">Druida</option>
+                                    <option value="fighter">Guerreiro</option>
+                                    <option value="monk">Monge</option>
+                                    <option value="paladin">Paladino</option>
+                                    <option value="ranger">Patrulheiro</option>
+                                    <option value="rogue">Ladino</option>
+                                    <option value="sorcerer">Feiticeiro</option>
+                                    <option value="warlock">Bruxo</option>
+                                    <option value="wizard">Mago</option>
+                                </select>
+                            </div>
+                            <div class="col-6 mb-2">
+                                <input type="number" class="form-control text-center" id="characterLevel" placeholder="Nível" 
+                                       min="1" max="20" value="1" onchange="updateLevel()">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <input type="text" class="form-control text-center" id="characterRace" placeholder="Raça">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <input type="text" class="form-control text-center" id="characterBackground" placeholder="Antecedente">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                                <!-- HP e Defesas -->
+                <div class="card mb-3">
+                    <div class="card-body hp-section">
+                        <div class="row text-center mb-3">
+                            <div class="col-4">
+                                <label class="form-label">HP Máximo</label>
+                                <input type="number" class="form-control text-center" id="maxHP" value="0">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">HP Atual</label>
+                                <input type="number" class="form-control text-center" id="currentHP" value="0">
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">HP Temp</label>
+                                <input type="number" class="form-control text-center" id="tempHP" value="0">
+                            </div>
+                        </div>
+                        <div class="row text-center">
+                            <div class="col-6">
+                                <label class="form-label">CA</label>
+                                <input type="number" class="form-control text-center" id="armorClass" value="10">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Iniciativa</label>
+                                <div class="d-flex align-items-center">
+                                    <span class="me-2" id="initiativeBonus">+0</span>
+                                    <button class="btn btn-primary dice-btn" onclick="rollInitiative()">
+                                        <i class="fas fa-dice-d20"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+
+
+                <!-- Atributos -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">Atributos</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="abilities">
+                            <!-- Gerado dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+
+
+
+
+
+
+
+
+                <!-- Perícias -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">Perícias</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="skills">
+                            <!-- Gerado dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+
+            <!-- Coluna Central - Ataques e Ações -->
+            <div class="col-md-4">
+                <!-- Testes de Resistência -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0">Testes de Resistência</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="savingThrows">
+                            <!-- Gerado dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ataques -->
+                <div class="card mb-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Ataques</h5>
+                        <button class="btn btn-outline-primary btn-sm" onclick="addAttack()">
+                            <i class="fas fa-plus"></i> Adicionar
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="attacks">
+                            <!-- Ataques adicionados dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Equipamentos -->
+                <div class="card mb-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Equipamentos</h5>
+                        <button class="btn btn-outline-primary btn-sm" onclick="showEquipmentLibrary()">
+                            <i class="fas fa-plus"></i> Adicionar
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div id="equipment">
+                            <p class="text-muted">Nenhum equipamento adicionado</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna Direita - Magias -->
+            <div class="col-md-4">
+                <!-- Magias -->
+                <div class="card mb-3">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Magias</h5>
+                        <button class="btn btn-outline-primary btn-sm" onclick="showSpellLibrary()">
+                            <i class="fas fa-plus"></i> Adicionar
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <!-- Atributo de Conjuração -->
+                        <div class="row mb-3">
+                            <div class="col-4">
+                                <label class="form-label">Mod. Conj.</label>
+                                <input type="text" class="form-control text-center" id="spellcastingMod" readonly>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">Bônus Prof.</label>
+                                <input type="text" class="form-control text-center" id="proficiencyBonus" readonly>
+                            </div>
+                            <div class="col-4">
+                                <label class="form-label">CD Magia</label>
+                                <input type="text" class="form-control text-center" id="spellSaveDC" readonly>
+                            </div>
+                        </div>
+
+                        <!-- Espaços de Magia -->
+                        <div id="spellSlots" class="mb-3">
+                            <!-- Gerado dinamicamente baseado na classe -->
+                        </div>
+
+                        <!-- Lista de Magias -->
+                        <div id="spells">
+                            <p class="text-muted">Nenhuma magia conhecida</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notas -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Notas</h5>
+                    </div>
+                    <div class="card-body">
+                        <textarea class="form-control" rows="16" id="notes" placeholder="Anote características, traços, ideais, vínculos, defeitos..."></textarea>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Modais -->
+    <!-- Modal de Biblioteca de Equipamentos -->
+    <div class="modal fade" id="equipmentLibraryModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Biblioteca de Equipamentos</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <select class="form-select" id="equipmentCategory">
+                                <option value="">Todas as categorias</option>
+                                <option value="weapon">Armas</option>
+                                <option value="armor">Armaduras</option>
+                                <option value="shield">Escudos</option>
+                                <option value="tool">Ferramentas</option>
+                                <option value="gear">Equipamentos</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <input type="text" class="form-control" id="equipmentSearch" placeholder="Buscar equipamento...">
+                        </div>
+                    </div>
+                    <div id="equipmentList" style="max-height: 400px; overflow-y: auto;">
+                        <!-- Lista de equipamentos -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" onclick="showCustomEquipmentForm()">
+                        Criar Personalizado
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Biblioteca de Magias -->
+    <div class="modal fade" id="spellLibraryModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Biblioteca de Magias</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-4">
+                            <select class="form-select" id="spellLevel">
+                                <option value="">Todos os níveis</option>
+                                <option value="0">Truques (0)</option>
+                                <option value="1">1º Nível</option>
+                                <option value="2">2º Nível</option>
+                                <option value="3">3º Nível</option>
+                                <option value="4">4º Nível</option>
+                                <option value="5">5º Nível</option>
+                                <option value="6">6º Nível</option>
+                                <option value="7">7º Nível</option>
+                                <option value="8">8º Nível</option>
+                                <option value="9">9º Nível</option>
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <select class="form-select" id="spellSchool">
+                                <option value="">Todas as escolas</option>
+                                <option value="abjuration">Abjuração</option>
+                                <option value="conjuration">Conjuração</option>
+                                <option value="divination">Adivinhação</option>
+                                <option value="enchantment">Encantamento</option>
+                                <option value="evocation">Evocação</option>
+                                <option value="illusion">Ilusão</option>
+                                <option value="necromancy">Necromancia</option>
+                                <option value="transmutation">Transmutação</option>
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <input type="text" class="form-control" id="spellSearch" placeholder="Buscar magia...">
+                        </div>
+                    </div>
+                    <div id="spellList" style="max-height: 400px; overflow-y: auto;">
+                        <!-- Lista de magias -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" onclick="showCustomSpellForm()">
+                        Criar Personalizada
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Resultado de Dados -->
+    <div class="modal fade" id="diceResultModal" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="diceResultTitle">Resultado</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div id="diceResultContent">
+                        <!-- Resultado do dado -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Dados do sistema
+        const abilities = {
+            'str': { name: 'Força', short: 'FOR' },
+            'dex': { name: 'Destreza', short: 'DES' },
+            'con': { name: 'Constituição', short: 'CON' },
+            'int': { name: 'Inteligência', short: 'INT' },
+            'wis': { name: 'Sabedoria', short: 'SAB' },
+            'cha': { name: 'Carisma', short: 'CAR' }
+        };
+
+        const skills = {
+            'acrobatics': { name: 'Acrobacia', ability: 'dex' },
+            'animalHandling': { name: 'Lidar com Animais', ability: 'wis' },
+            'arcana': { name: 'Arcanismo', ability: 'int' },
+            'athletics': { name: 'Atletismo', ability: 'str' },
+            'deception': { name: 'Enganação', ability: 'cha' },
+            'history': { name: 'História', ability: 'int' },
+            'insight': { name: 'Intuição', ability: 'wis' },
+            'intimidation': { name: 'Intimidação', ability: 'cha' },
+            'investigation': { name: 'Investigação', ability: 'int' },
+            'medicine': { name: 'Medicina', ability: 'wis' },
+            'nature': { name: 'Natureza', ability: 'int' },
+            'perception': { name: 'Percepção', ability: 'wis' },
+            'performance': { name: 'Atuação', ability: 'cha' },
+            'persuasion': { name: 'Persuasão', ability: 'cha' },
+            'religion': { name: 'Religião', ability: 'int' },
+            'sleightOfHand': { name: 'Prestidigitação', ability: 'dex' },
+            'stealth': { name: 'Furtividade', ability: 'dex' },
+            'survival': { name: 'Sobrevivência', ability: 'wis' }
+        };
+
+        // Dados do personagem
+        let character = {
+            name: '',
+            class: '',
+            level: 1,
+            race: '',
+            background: '',
+            abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+            skillProficiencies: [],
+            savingThrowProficiencies: [],
+            hp: { max: 0, current: 0, temp: 0 },
+            ac: 10,
+            attacks: [],
+            equipment: [],
+            spells: [],
+            spellSlots: {},
+            spellcastingAbility: '',
+            notes: ''
+        };
+
+        // Biblioteca de equipamentos (amostra - expandir conforme necessário)
+        const equipmentLibrary = [
+    // ARMAS SIMPLES CORPO A CORPO
+    { id: 'club', name: 'Clava', type: 'weapon', category: 'simple', damage: '1d4', damageType: 'bludgeoning', properties: ['light'], cost: '1 sp', weight: 2 },
+    { id: 'dagger', name: 'Adaga', type: 'weapon', category: 'simple', damage: '1d4', damageType: 'piercing', properties: ['finesse', 'light', 'thrown'], range: '20/60', cost: '2 gp', weight: 1 },
+    { id: 'dart', name: 'Dardo', type: 'weapon', category: 'simple', damage: '1d4', damageType: 'piercing', properties: ['finesse', 'thrown'], range: '20/60', cost: '5 cp', weight: 0.25 },
+    { id: 'handaxe', name: 'Machado de Mão', type: 'weapon', category: 'simple', damage: '1d6', damageType: 'slashing', properties: ['light', 'thrown'], range: '20/60', cost: '5 gp', weight: 2 },
+    { id: 'javelin', name: 'Azagaia', type: 'weapon', category: 'simple', damage: '1d6', damageType: 'piercing', properties: ['thrown'], range: '30/120', cost: '5 sp', weight: 2 },
+    { id: 'light_hammer', name: 'Martelo Leve', type: 'weapon', category: 'simple', damage: '1d4', damageType: 'bludgeoning', properties: ['light', 'thrown'], range: '20/60', cost: '2 gp', weight: 2 },
+    { id: 'mace', name: 'Maça', type: 'weapon', category: 'simple', damage: '1d6', damageType: 'bludgeoning', properties: [], cost: '5 gp', weight: 4 },
+    { id: 'quarterstaff', name: 'Bordão', type: 'weapon', category: 'simple', damage: '1d6', damageType: 'bludgeoning', properties: ['versatile'], cost: '2 sp', weight: 4 },
+    { id: 'sickle', name: 'Foice', type: 'weapon', category: 'simple', damage: '1d4', damageType: 'slashing', properties: ['light'], cost: '1 gp', weight: 2 },
+    { id: 'spear', name: 'Lança', type: 'weapon', category: 'simple', damage: '1d6', damageType: 'piercing', properties: ['thrown', 'versatile'], range: '20/60', cost: '1 gp', weight: 3 },
+    
+    // ARMAS SIMPLES À DISTÂNCIA
+    { id: 'light_crossbow', name: 'Besta Leve', type: 'weapon', category: 'simple', damage: '1d8', damageType: 'piercing', properties: ['ammunition', 'loading', 'two-handed'], range: '80/320', cost: '25 gp', weight: 5 },
+    { id: 'shortbow', name: 'Arco Curto', type: 'weapon', category: 'simple', damage: '1d6', damageType: 'piercing', properties: ['ammunition', 'two-handed'], range: '80/320', cost: '25 gp', weight: 2 },
+    { id: 'sling', name: 'Funda', type: 'weapon', category: 'simple', damage: '1d4', damageType: 'bludgeoning', properties: ['ammunition'], range: '30/120', cost: '1 sp', weight: 0 },
+
+    // ARMAS MARCIAIS CORPO A CORPO
+    { id: 'battleaxe', name: 'Machado de Batalha', type: 'weapon', category: 'martial', damage: '1d8', damageType: 'slashing', properties: ['versatile'], cost: '10 gp', weight: 4 },
+    { id: 'flail', name: 'Mangual', type: 'weapon', category: 'martial', damage: '1d8', damageType: 'bludgeoning', properties: [], cost: '10 gp', weight: 2 },
+    { id: 'glaive', name: 'Glaive', type: 'weapon', category: 'martial', damage: '1d10', damageType: 'slashing', properties: ['heavy', 'reach', 'two-handed'], cost: '20 gp', weight: 6 },
+    { id: 'greataxe', name: 'Machado Grande', type: 'weapon', category: 'martial', damage: '1d12', damageType: 'slashing', properties: ['heavy', 'two-handed'], cost: '30 gp', weight: 7 },
+    { id: 'greatsword', name: 'Espada Grande', type: 'weapon', category: 'martial', damage: '2d6', damageType: 'slashing', properties: ['heavy', 'two-handed'], cost: '50 gp', weight: 6 },
+    { id: 'halberd', name: 'Alabarda', type: 'weapon', category: 'martial', damage: '1d10', damageType: 'slashing', properties: ['heavy', 'reach', 'two-handed'], cost: '20 gp', weight: 6 },
+    { id: 'lance', name: 'Lança de Montaria', type: 'weapon', category: 'martial', damage: '1d12', damageType: 'piercing', properties: ['reach', 'special'], cost: '10 gp', weight: 6 },
+    { id: 'longsword', name: 'Espada Longa', type: 'weapon', category: 'martial', damage: '1d8', damageType: 'slashing', properties: ['versatile'], cost: '15 gp', weight: 3 },
+    { id: 'maul', name: 'Malho', type: 'weapon', category: 'martial', damage: '2d6', damageType: 'bludgeoning', properties: ['heavy', 'two-handed'], cost: '10 gp', weight: 10 },
+    { id: 'morningstar', name: 'Estrela da Manhã', type: 'weapon', category: 'martial', damage: '1d8', damageType: 'piercing', properties: [], cost: '15 gp', weight: 4 },
+    { id: 'pike', name: 'Pique', type: 'weapon', category: 'martial', damage: '1d10', damageType: 'piercing', properties: ['heavy', 'reach', 'two-handed'], cost: '5 gp', weight: 18 },
+    { id: 'rapier', name: 'Rapieira', type: 'weapon', category: 'martial', damage: '1d8', damageType: 'piercing', properties: ['finesse'], cost: '25 gp', weight: 2 },
+    { id: 'scimitar', name: 'Cimitarra', type: 'weapon', category: 'martial', damage: '1d6', damageType: 'slashing', properties: ['finesse', 'light'], cost: '25 gp', weight: 3 },
+    { id: 'shortsword', name: 'Espada Curta', type: 'weapon', category: 'martial', damage: '1d6', damageType: 'piercing', properties: ['finesse', 'light'], cost: '10 gp', weight: 2 },
+    { id: 'trident', name: 'Tridente', type: 'weapon', category: 'martial', damage: '1d6', damageType: 'piercing', properties: ['thrown', 'versatile'], range: '20/60', cost: '5 gp', weight: 4 },
+    { id: 'war_pick', name: 'Picareta de Guerra', type: 'weapon', category: 'martial', damage: '1d8', damageType: 'piercing', properties: [], cost: '5 gp', weight: 2 },
+    { id: 'warhammer', name: 'Martelo de Guerra', type: 'weapon', category: 'martial', damage: '1d8', damageType: 'bludgeoning', properties: ['versatile'], cost: '15 gp', weight: 2 },
+    { id: 'whip', name: 'Chicote', type: 'weapon', category: 'martial', damage: '1d4', damageType: 'slashing', properties: ['finesse', 'reach'], cost: '2 gp', weight: 3 },
+
+    // ARMAS MARCIAIS À DISTÂNCIA
+    { id: 'blowgun', name: 'Zarabatana', type: 'weapon', category: 'martial', damage: '1', damageType: 'piercing', properties: ['ammunition', 'loading'], range: '25/100', cost: '10 gp', weight: 1 },
+    { id: 'hand_crossbow', name: 'Besta de Mão', type: 'weapon', category: 'martial', damage: '1d6', damageType: 'piercing', properties: ['ammunition', 'light', 'loading'], range: '30/120', cost: '75 gp', weight: 3 },
+    { id: 'heavy_crossbow', name: 'Besta Pesada', type: 'weapon', category: 'martial', damage: '1d10', damageType: 'piercing', properties: ['ammunition', 'heavy', 'loading', 'two-handed'], range: '100/400', cost: '50 gp', weight: 18 },
+    { id: 'longbow', name: 'Arco Longo', type: 'weapon', category: 'martial', damage: '1d8', damageType: 'piercing', properties: ['ammunition', 'heavy', 'two-handed'], range: '150/600', cost: '50 gp', weight: 2 },
+    { id: 'net', name: 'Rede', type: 'weapon', category: 'martial', damage: '0', damageType: 'special', properties: ['special', 'thrown'], range: '5/15', cost: '1 gp', weight: 3 },
+
+    // ARMADURAS LEVES
+    { id: 'padded', name: 'Armadura Acolchoada', type: 'armor', category: 'light', ac: 11, maxDex: null, disadvantage: ['stealth'], cost: '5 gp', weight: 8 },
+    { id: 'leather', name: 'Armadura de Couro', type: 'armor', category: 'light', ac: 11, maxDex: null, cost: '10 gp', weight: 10 },
+    { id: 'studded_leather', name: 'Couro Batido', type: 'armor', category: 'light', ac: 12, maxDex: null, cost: '45 gp', weight: 13 },
+
+    // ARMADURAS MÉDIAS
+    { id: 'hide', name: 'Armadura de Peles', type: 'armor', category: 'medium', ac: 12, maxDex: 2, cost: '10 gp', weight: 12 },
+    { id: 'chain_shirt', name: 'Camisão de Cota de Malha', type: 'armor', category: 'medium', ac: 13, maxDex: 2, cost: '50 gp', weight: 20 },
+    { id: 'scale_mail', name: 'Brunea', type: 'armor', category: 'medium', ac: 14, maxDex: 2, disadvantage: ['stealth'], cost: '50 gp', weight: 45 },
+    { id: 'breastplate', name: 'Peitoral', type: 'armor', category: 'medium', ac: 14, maxDex: 2, cost: '400 gp', weight: 20 },
+    { id: 'half_plate', name: 'Meia Armadura', type: 'armor', category: 'medium', ac: 15, maxDex: 2, disadvantage: ['stealth'], cost: '750 gp', weight: 40 },
+
+    // ARMADURAS PESADAS
+    { id: 'ring_mail', name: 'Cota de Anéis', type: 'armor', category: 'heavy', ac: 14, maxDex: 0, disadvantage: ['stealth'], cost: '30 gp', weight: 40 },
+    { id: 'chain_mail', name: 'Cota de Malha', type: 'armor', category: 'heavy', ac: 16, maxDex: 0, minStr: 13, disadvantage: ['stealth'], cost: '75 gp', weight: 55 },
+    { id: 'splint', name: 'Armadura Segmentada', type: 'armor', category: 'heavy', ac: 17, maxDex: 0, minStr: 15, disadvantage: ['stealth'], cost: '200 gp', weight: 60 },
+    { id: 'plate', name: 'Armadura de Placas', type: 'armor', category: 'heavy', ac: 18, maxDex: 0, minStr: 15, disadvantage: ['stealth'], cost: '1500 gp', weight: 65 },
+
+    // ESCUDOS
+    { id: 'shield', name: 'Escudo', type: 'shield', ac: 2, cost: '10 gp', weight: 6 },
+
+    // FERRAMENTAS DE ARTESÃO
+    { id: 'alchemist_supplies', name: 'Suprimentos de Alquimista', type: 'tool', category: 'artisan', cost: '50 gp', weight: 8 },
+    { id: 'brewer_supplies', name: 'Suprimentos de Cervejeiro', type: 'tool', category: 'artisan', cost: '20 gp', weight: 9 },
+    { id: 'calligrapher_supplies', name: 'Suprimentos de Calígrafo', type: 'tool', category: 'artisan', cost: '10 gp', weight: 5 },
+    { id: 'carpenter_tools', name: 'Ferramentas de Carpinteiro', type: 'tool', category: 'artisan', cost: '8 gp', weight: 6 },
+    { id: 'cartographer_tools', name: 'Ferramentas de Cartógrafo', type: 'tool', category: 'artisan', cost: '15 gp', weight: 6 },
+    { id: 'cobbler_tools', name: 'Ferramentas de Sapateiro', type: 'tool', category: 'artisan', cost: '5 gp', weight: 5 },
+    { id: 'cook_utensils', name: 'Utensílios de Cozinheiro', type: 'tool', category: 'artisan', cost: '1 gp', weight: 8 },
+    { id: 'glassblower_tools', name: 'Ferramentas de Soprador de Vidro', type: 'tool', category: 'artisan', cost: '30 gp', weight: 5 },
+    { id: 'jeweler_tools', name: 'Ferramentas de Joalheiro', type: 'tool', category: 'artisan', cost: '25 gp', weight: 2 },
+    { id: 'leatherworker_tools', name: 'Ferramentas de Coureiro', type: 'tool', category: 'artisan', cost: '5 gp', weight: 5 },
+    { id: 'mason_tools', name: 'Ferramentas de Pedreiro', type: 'tool', category: 'artisan', cost: '10 gp', weight: 8 },
+    { id: 'painter_supplies', name: 'Suprimentos de Pintor', type: 'tool', category: 'artisan', cost: '10 gp', weight: 5 },
+    { id: 'potter_tools', name: 'Ferramentas de Oleiro', type: 'tool', category: 'artisan', cost: '10 gp', weight: 3 },
+    { id: 'smith_tools', name: 'Ferramentas de Ferreiro', type: 'tool', category: 'artisan', cost: '20 gp', weight: 8 },
+    { id: 'tinker_tools', name: 'Ferramentas de Funileiro', type: 'tool', category: 'artisan', cost: '50 gp', weight: 10 },
+    { id: 'weaver_tools', name: 'Ferramentas de Tecelão', type: 'tool', category: 'artisan', cost: '1 gp', weight: 5 },
+    { id: 'woodcarver_tools', name: 'Ferramentas de Entalhador', type: 'tool', category: 'artisan', cost: '1 gp', weight: 5 },
+
+    // OUTRAS FERRAMENTAS
+    { id: 'disguise_kit', name: 'Kit de Disfarce', type: 'tool', category: 'other', cost: '25 gp', weight: 3 },
+    { id: 'forgery_kit', name: 'Kit de Falsificação', type: 'tool', category: 'other', cost: '15 gp', weight: 5 },
+    { id: 'gaming_set_dice', name: 'Kit de Jogos (Dados)', type: 'tool', category: 'gaming', cost: '1 sp', weight: 0 },
+    { id: 'gaming_set_cards', name: 'Kit de Jogos (Cartas)', type: 'tool', category: 'gaming', cost: '5 sp', weight: 0 },
+    { id: 'gaming_set_chess', name: 'Kit de Jogos (Xadrez)', type: 'tool', category: 'gaming', cost: '1 gp', weight: 0.5 },
+    { id: 'herbalism_kit', name: 'Kit de Herbalismo', type: 'tool', category: 'other', cost: '5 gp', weight: 3 },
+    { id: 'navigator_tools', name: 'Ferramentas de Navegador', type: 'tool', category: 'other', cost: '25 gp', weight: 2 },
+    { id: 'poisoner_kit', name: 'Kit de Envenenador', type: 'tool', category: 'other', cost: '50 gp', weight: 2 },
+    { id: 'thieves_tools', name: 'Ferramentas de Ladrão', type: 'tool', category: 'other', cost: '25 gp', weight: 1 },
+
+    // EQUIPAMENTOS DIVERSOS
+    { id: 'backpack', name: 'Mochila', type: 'gear', category: 'container', cost: '2 gp', weight: 5 },
+    { id: 'ball_bearings', name: 'Esferas de Aço (saco com 1000)', type: 'gear', category: 'adventuring', cost: '1 gp', weight: 2 },
+    { id: 'barrel', name: 'Barril', type: 'gear', category: 'container', cost: '2 gp', weight: 70 },
+    { id: 'bedroll', name: 'Saco de Dormir', type: 'gear', category: 'adventuring', cost: '5 sp', weight: 7 },
+    { id: 'bell', name: 'Sino', type: 'gear', category: 'adventuring', cost: '1 gp', weight: 0 },
+    { id: 'blanket', name: 'Cobertor', type: 'gear', category: 'adventuring', cost: '5 sp', weight: 3 },
+    { id: 'block_tackle', name: 'Roldana', type: 'gear', category: 'adventuring', cost: '2 gp', weight: 5 },
+    { id: 'book', name: 'Livro', type: 'gear', category: 'adventuring', cost: '25 gp', weight: 5 },
+    { id: 'bottle_glass', name: 'Frasco de Vidro', type: 'gear', category: 'container', cost: '2 gp', weight: 2 },
+    { id: 'bucket', name: 'Balde', type: 'gear', category: 'container', cost: '5 cp', weight: 2 },
+    { id: 'caltrops', name: 'Espinhos de Ferro (saco com 20)', type: 'gear', category: 'adventuring', cost: '1 gp', weight: 2 },
+    { id: 'candle', name: 'Vela', type: 'gear', category: 'adventuring', cost: '1 cp', weight: 0 },
+    { id: 'case_crossbow_bolts', name: 'Aljava para Virotes', type: 'gear', category: 'container', cost: '1 gp', weight: 1 },
+    { id: 'case_map_scroll', name: 'Tubo para Mapas', type: 'gear', category: 'container', cost: '1 gp', weight: 1 },
+    { id: 'chain', name: 'Corrente (3 metros)', type: 'gear', category: 'adventuring', cost: '5 gp', weight: 10 },
+    { id: 'chalk', name: 'Giz (1 pedaço)', type: 'gear', category: 'adventuring', cost: '1 cp', weight: 0 },
+    { id: 'chest', name: 'Baú', type: 'gear', category: 'container', cost: '5 gp', weight: 25 },
+    { id: 'climbers_kit', name: 'Kit de Escalada', type: 'gear', category: 'adventuring', cost: '25 gp', weight: 12 },
+    { id: 'clothes_common', name: 'Roupas Comuns', type: 'gear', category: 'clothing', cost: '5 sp', weight: 3 },
+    { id: 'clothes_costume', name: 'Fantasia', type: 'gear', category: 'clothing', cost: '5 gp', weight: 4 },
+    { id: 'clothes_fine', name: 'Roupas Finas', type: 'gear', category: 'clothing', cost: '15 gp', weight: 6 },
+    { id: 'clothes_traveler', name: 'Roupas de Viajante', type: 'gear', category: 'clothing', cost: '2 gp', weight: 4 },
+    { id: 'component_pouch', name: 'Bolsa de Componentes', type: 'gear', category: 'spellcasting', cost: '25 gp', weight: 2 },
+    { id: 'crowbar', name: 'Alavanca', type: 'gear', category: 'adventuring', cost: '2 gp', weight: 5 },
+    { id: 'fishing_tackle', name: 'Equipamento de Pesca', type: 'gear', category: 'adventuring', cost: '1 gp', weight: 4 },
+    { id: 'flask', name: 'Cantil', type: 'gear', category: 'container', cost: '2 cp', weight: 1 },
+    { id: 'grappling_hook', name: 'Gancho de Escalada', type: 'gear', category: 'adventuring', cost: '5 gp', weight: 4 },
+    { id: 'hammer', name: 'Martelo', type: 'gear', category: 'adventuring', cost: '1 gp', weight: 3 },
+    { id: 'hammer_sledge', name: 'Marreta', type: 'gear', category: 'adventuring', cost: '2 gp', weight: 10 },
+    { id: 'healer_kit', name: 'Kit de Cura', type: 'gear', category: 'adventuring', cost: '5 gp', weight: 3 },
+    { id: 'holy_symbol_amulet', name: 'Símbolo Sagrado (amuleto)', type: 'gear', category: 'spellcasting', cost: '5 gp', weight: 1 },
+    { id: 'holy_symbol_emblem', name: 'Símbolo Sagrado (emblema)', type: 'gear', category: 'spellcasting', cost: '5 gp', weight: 0 },
+    { id: 'holy_symbol_reliquary', name: 'Símbolo Sagrado (relicário)', type: 'gear', category: 'spellcasting', cost: '5 gp', weight: 2 },
+    { id: 'holy_water', name: 'Água Benta (frasco)', type: 'gear', category: 'adventuring', cost: '25 gp', weight: 1 },
+    { id: 'hourglass', name: 'Ampulheta', type: 'gear', category: 'adventuring', cost: '25 gp', weight: 1 },
+    { id: 'hunting_trap', name: 'Armadilha de Caça', type: 'gear', category: 'adventuring', cost: '5 gp', weight: 25 },
+    { id: 'ink', name: 'Tinta (frasco de 30ml)', type: 'gear', category: 'adventuring', cost: '10 gp', weight: 0 },
+    { id: 'ink_pen', name: 'Pena de Escrever', type: 'gear', category: 'adventuring', cost: '2 cp', weight: 0 },
+    { id: 'jug', name: 'Jarra', type: 'gear', category: 'container', cost: '2 cp', weight: 4 },
+    { id: 'ladder', name: 'Escada (3 metros)', type: 'gear', category: 'adventuring', cost: '1 sp', weight: 25 },
+    { id: 'lamp', name: 'Lampião', type: 'gear', category: 'adventuring', cost: '5 sp', weight: 1 },
+    { id: 'lantern_bullseye', name: 'Lanterna Coberta', type: 'gear', category: 'adventuring', cost: '10 gp', weight: 2 },
+    { id: 'lantern_hooded', name: 'Lanterna Surda', type: 'gear', category: 'adventuring', cost: '5 gp', weight: 2 },
+    { id: 'lock', name: 'Cadeado', type: 'gear', category: 'adventuring', cost: '10 gp', weight: 1 },
+    { id: 'magnifying_glass', name: 'Lupa', type: 'gear', category: 'adventuring', cost: '100 gp', weight: 0 },
+    { id: 'manacles', name: 'Algemas', type: 'gear', category: 'adventuring', cost: '2 gp', weight: 6 },
+    { id: 'mess_kit', name: 'Kit de Refeição', type: 'gear', category: 'adventuring', cost: '2 sp', weight: 1 },
+    { id: 'mirror_steel', name: 'Espelho de Aço', type: 'gear', category: 'adventuring', cost: '5 gp', weight: 0.5 },
+    { id: 'oil', name: 'Óleo (frasco)', type: 'gear', category: 'adventuring', cost: '1 sp', weight: 1 },
+    { id: 'paper', name: 'Papel (1 folha)', type: 'gear', category: 'adventuring', cost: '2 sp', weight: 0 },
+    { id: 'parchment', name: 'Pergaminho (1 folha)', type: 'gear', category: 'adventuring', cost: '1 sp', weight: 0 },
+    { id: 'perfume', name: 'Perfume (frasco)', type: 'gear', category: 'adventuring', cost: '5 gp', weight: 0 },
+    { id: 'pick_miners', name: 'Picareta', type: 'gear', category: 'adventuring', cost: '2 gp', weight: 10 },
+    { id: 'piton', name: 'Piton', type: 'gear', category: 'adventuring', cost: '5 cp', weight: 0.25 },
+    { id: 'poison_basic', name: 'Veneno Básico (frasco)', type: 'gear', category: 'adventuring', cost: '100 gp', weight: 0 },
+    { id: 'pole', name: 'Vara (3 metros)', type: 'gear', category: 'adventuring', cost: '5 cp', weight: 7 },
+    { id: 'pot_iron', name: 'Panela de Ferro', type: 'gear', category: 'adventuring', cost: '2 gp', weight: 10 },
+    { id: 'potion_healing', name: 'Poção de Cura', type: 'gear', category: 'magic', cost: '50 gp', weight: 0.5 },
+    { id: 'pouch', name: 'Bolsa', type: 'gear', category: 'container', cost: '5 sp', weight: 1 },
+    { id: 'quiver', name: 'Aljava', type: 'gear', category: 'container', cost: '1 gp', weight: 1 },
+    { id: 'ram_portable', name: 'Aríete Portátil', type: 'gear', category: 'adventuring', cost: '4 gp', weight: 35 },
+    { id: 'rations', name: 'Rações (1 dia)', type: 'gear', category: 'adventuring', cost: '2 sp', weight: 2 },
+    { id: 'robes', name: 'Vestes', type: 'gear', category: 'clothing', cost: '1 gp', weight: 4 },
+    { id: 'rope_hempen', name: 'Corda de Cânhamo (15 metros)', type: 'gear', category: 'adventuring', cost: '2 gp', weight: 10 },
+    { id: 'rope_silk', name: 'Corda de Seda (15 metros)', type: 'gear', category: 'adventuring', cost: '10 gp', weight: 5 },
+    { id: 'sack', name: 'Saco', type: 'gear', category: 'container', cost: '1 cp', weight: 0.5 },
+    { id: 'scale_merchants', name: 'Balança de Mercador', type: 'gear', category: 'adventuring', cost: '5 gp', weight: 3 },
+    { id: 'sealing_wax', name: 'Lacre', type: 'gear', category: 'adventuring', cost: '5 sp', weight: 0 },
+    { id: 'shovel', name: 'Pá', type: 'gear', category: 'adventuring', cost: '2 gp', weight: 5 },
+    { id: 'signal_whistle', name: 'Apito', type: 'gear', category: 'adventuring', cost: '5 cp', weight: 0 },
+    { id: 'signet_ring', name: 'Anel de Sinete', type: 'gear', category: 'adventuring', cost: '5 gp', weight: 0 },
+    { id: 'soap', name: 'Sabão', type: 'gear', category: 'adventuring', cost: '2 cp', weight: 0 },
+    { id: 'spellbook', name: 'Livro de Magias', type: 'gear', category: 'spellcasting', cost: '50 gp', weight: 3 },
+    { id: 'spikes_iron', name: 'Cravo de Ferro (10)', type: 'gear', category: 'adventuring', cost: '1 gp', weight: 5 },
+    { id: 'spyglass', name: 'Luneta', type: 'gear', category: 'adventuring', cost: '1000 gp', weight: 1 },
+    { id: 'tent', name: 'Barraca para Duas Pessoas', type: 'gear', category: 'adventuring', cost: '2 gp', weight: 20 },
+    { id: 'tinderbox', name: 'Caixa de Fogo', type: 'gear', category: 'adventuring', cost: '5 sp', weight: 1 },
+    { id: 'torch', name: 'Tocha', type: 'gear', category: 'adventuring', cost: '1 cp', weight: 1 },
+    { id: 'vial', name: 'Frasco', type: 'gear', category: 'container', cost: '1 gp', weight: 0 },
+    { id: 'waterskin', name: 'Odre', type: 'gear', category: 'container', cost: '2 gp', weight: 5 },
+    { id: 'whetstone', name: 'Pedra de Amolar', type: 'gear', category: 'adventuring', cost: '1 cp', weight: 1 },
+
+    // MUNIÇÃO
+    { id: 'arrows', name: 'Flechas (20)', type: 'gear', category: 'ammunition', cost: '1 gp', weight: 1 },
+    { id: 'blowgun_needles', name: 'Agulhas de Zarabatana (50)', type: 'gear', category: 'ammunition', cost: '1 gp', weight: 1 },
+    { id: 'crossbow_bolts', name: 'Virotes de Besta (20)', type: 'gear', category: 'ammunition', cost: '1 gp', weight: 1.5 },
+    { id: 'sling_bullets', name: 'Balas de Funda (20)', type: 'gear', category: 'ammunition', cost: '4 cp', weight: 1.5 },
+
+    // FOCOS ARCANOS
+    { id: 'crystal', name: 'Cristal', type: 'gear', category: 'spellcasting', cost: '10 gp', weight: 1 },
+    { id: 'orb', name: 'Orbe', type: 'gear', category: 'spellcasting', cost: '20 gp', weight: 3 },
+    { id: 'rod', name: 'Bastão', type: 'gear', category: 'spellcasting', cost: '10 gp', weight: 2 },
+    { id: 'staff', name: 'Cajado', type: 'gear', category: 'spellcasting', cost: '5 gp', weight: 4 },
+    { id: 'wand', name: 'Varinha', type: 'gear', category: 'spellcasting', cost: '10 gp', weight: 1 },
+
+    // FOCOS DRUÍDICOS
+    { id: 'druidcraft_focus', name: 'Foco Druídico (galho de teixo)', type: 'gear', category: 'spellcasting', cost: '10 gp', weight: 2 },
+    { id: 'wooden_shield', name: 'Escudo de Madeira', type: 'shield', ac: 2, cost: '10 gp', weight: 6 },
+
+    // INSTRUMENTOS MUSICAIS
+    { id: 'bagpipes', name: 'Gaita de Fole', type: 'tool', category: 'instrument', cost: '30 gp', weight: 6 },
+    { id: 'drum', name: 'Tambor', type: 'tool', category: 'instrument', cost: '6 gp', weight: 3 },
+    { id: 'dulcimer', name: 'Saltério', type: 'tool', category: 'instrument', cost: '25 gp', weight: 10 },
+    { id: 'flute', name: 'Flauta', type: 'tool', category: 'instrument', cost: '2 gp', weight: 1 },
+    { id: 'lute', name: 'Alaúde', type: 'tool', category: 'instrument', cost: '35 gp', weight: 2 },
+    { id: 'lyre', name: 'Lira', type: 'tool', category: 'instrument', cost: '30 gp', weight: 2 },
+    { id: 'horn', name: 'Trompa', type: 'tool', category: 'instrument', cost: '3 gp', weight: 2 },
+    { id: 'pan_flute', name: 'Flauta de Pã', type: 'tool', category: 'instrument', cost: '12 gp', weight: 2 },
+    { id: 'shawm', name: 'Charamela', type: 'tool', category: 'instrument', cost: '2 gp', weight: 1 },
+    { id: 'viol', name: 'Viola', type: 'tool', category: 'instrument', cost: '30 gp', weight: 1 }
+];
+
+        // Biblioteca de magias (amostra)
+        const spellLibrary = [
+    // TRUQUES (NÍVEL 0)
+    { id: 'acid_splash', name: 'Borrifo Ácido', level: 0, school: 'conjuration', castingTime: '1 ação', range: '18 metros', duration: 'Instantânea', description: 'Você arremessa uma bolha de ácido. Escolha uma ou duas criaturas que você possa ver, dentro do alcance. Se você escolher duas criaturas, elas devem estar a 1,5 metro de distância uma da outra. Um alvo deve ser bem sucedido num teste de resistência de Destreza ou sofrerá 1d6 de dano ácido.' },
+    { id: 'blade_ward', name: 'Proteção contra Lâminas', level: 0, school: 'abjuration', castingTime: '1 ação', range: 'Pessoal', duration: '1 rodada', description: 'Você estende sua mão e traça um símbolo de proteção no ar. Até o final do seu próximo turno, você tem resistência contra dano cortante, perfurante e de impacto causado por ataques com armas.' },
+    { id: 'chill_touch', name: 'Toque Gélido', level: 0, school: 'necromancy', castingTime: '1 ação', range: '36 metros', duration: 'Instantânea', description: 'Você cria uma mão espectral e gelada no espaço de uma criatura dentro do alcance. Faça um ataque à distância com magia contra a criatura. Se atingir, o alvo sofre 1d8 de dano necrótico e não pode recuperar pontos de vida até o início do seu próximo turno.' },
+    { id: 'dancing_lights', name: 'Luzes Dançantes', level: 0, school: 'evocation', castingTime: '1 ação', range: '36 metros', duration: 'Concentração, até 1 minuto', description: 'Você cria até quatro luzes do tamanho de tochas dentro do alcance, fazendo-as aparecer como tochas, lanternas ou orbes brilhantes que flutuam no ar pela duração.' },
+    { id: 'druidcraft', name: 'Druidismo', level: 0, school: 'transmutation', castingTime: '1 ação', range: '9 metros', duration: 'Instantânea', description: 'Sussurrando para os espíritos da natureza, você cria um dos seguintes efeitos dentro do alcance: criar um efeito sensorial inofensivo e instantâneo que prevê como será o clima nas próximas 24 horas; fazer uma flor desabrochar, uma vagem se abrir ou um broto folhar instantaneamente; criar uma rajada de vento inofensiva; ou causar o som de um pequeno animal.' },
+    { id: 'eldritch_blast', name: 'Rajada Sobrenatural', level: 0, school: 'evocation', castingTime: '1 ação', range: '36 metros', duration: 'Instantânea', description: 'Um raio crepitante de energia em direção a uma criatura dentro do alcance. Faça um ataque à distância com magia contra o alvo. Se atingir, o alvo sofre 1d10 de dano de energia.' },
+    { id: 'fire_bolt', name: 'Rajada de Fogo', level: 0, school: 'evocation', castingTime: '1 ação', range: '36 metros', duration: 'Instantânea', description: 'Você arremessa uma mote de fogo numa criatura ou objeto dentro do alcance. Faça um ataque à distância com magia contra o alvo. Se atingir, o alvo sofre 1d10 de dano de fogo.' },
+    { id: 'guidance', name: 'Orientação', level: 0, school: 'divination', castingTime: '1 ação', range: 'Toque', duration: 'Concentração, até 1 minuto', description: 'Você toca uma criatura voluntária. Uma vez, antes da magia acabar, o alvo pode rolar um d4 e adicionar o número rolado a um teste de habilidade, à sua escolha. A magia então acaba.' },
+    { id: 'light', name: 'Luz', level: 0, school: 'evocation', castingTime: '1 ação', range: 'Toque', duration: '1 hora', description: 'Você toca um objeto que não seja maior que 3 metros em qualquer dimensão. Até a magia acabar, o objeto emite luz plena num raio de 6 metros.' },
+    { id: 'mage_hand', name: 'Mão Arcana', level: 0, school: 'conjuration', castingTime: '1 ação', range: '9 metros', duration: '1 minuto', description: 'Uma mão espectral flutuante aparece num ponto, à sua escolha, dentro do alcance. A mão permanece pela duração ou até você dissipá-la com uma ação.' },
+    { id: 'minor_illusion', name: 'Ilusão Menor', level: 0, school: 'illusion', castingTime: '1 ação', range: '9 metros', duration: '1 minuto', description: 'Você cria um som ou uma imagem de um objeto dentro do alcance, que permanece pela duração. A ilusão também acaba se você dissipá-la com uma ação ou conjurar essa magia novamente.' },
+    { id: 'poison_spray', name: 'Borrifo Venenoso', level: 0, school: 'conjuration', castingTime: '1 ação', range: '3 metros', duration: 'Instantânea', description: 'Você estende sua mão em direção a uma criatura que você possa ver, dentro do alcance, e projeta uma rajada de gás tóxico da sua palma. A criatura deve ser bem sucedida num teste de resistência de Constituição ou sofrerá 1d12 de dano de veneno.' },
+    { id: 'prestidigitation', name: 'Prestidigitação', level: 0, school: 'transmutation', castingTime: '1 ação', range: '3 metros', duration: 'Até 1 hora', description: 'Essa magia é um truque menor usado por conjuradores iniciantes para praticar. Você cria um dos seguintes efeitos mágicos dentro do alcance.' },
+    { id: 'produce_flame', name: 'Produzir Chama', level: 0, school: 'conjuration', castingTime: '1 ação', range: 'Pessoal', duration: '10 minutos', description: 'Uma chama cintilante aparece na sua mão. A chama permanece lá pela duração e não machuca nem você nem seu equipamento. A chama produz luz plena num raio de 3 metros e penumbra por mais 3 metros.' },
+    { id: 'ray_of_frost', name: 'Raio Gélido', level: 0, school: 'evocation', castingTime: '1 ação', range: '18 metros', duration: 'Instantânea', description: 'Um raio glacial de luz azul-esbranquiçada dispara em direção a uma criatura dentro do alcance. Faça um ataque à distância com magia contra o alvo. Se atingir, ele sofre 1d8 de dano de gelo e sua velocidade é reduzida em 3 metros até o início do seu próximo turno.' },
+    { id: 'resistance', name: 'Resistência', level: 0, school: 'abjuration', castingTime: '1 ação', range: 'Toque', duration: 'Concentração, até 1 minuto', description: 'Você toca uma criatura voluntária. Uma vez, antes da magia acabar, o alvo pode rolar um d4 e adicionar o resultado a um teste de resistência à sua escolha.' },
+    { id: 'sacred_flame', name: 'Chama Sagrada', level: 0, school: 'evocation', castingTime: '1 ação', range: '18 metros', duration: 'Instantânea', description: 'Uma chama divina desce do céu sobre uma criatura que você possa ver dentro do alcance. O alvo deve ser bem sucedido num teste de resistência de Destreza ou sofrerá 1d8 de dano radiante.' },
+    { id: 'spare_the_dying', name: 'Poupar os Moribundos', level: 0, school: 'necromancy', castingTime: '1 ação', range: 'Toque', duration: 'Instantânea', description: 'Você toca uma criatura viva que esteja com 0 pontos de vida. A criatura se torna estável.' },
+    { id: 'thaumaturgy', name: 'Taumaturgia', level: 0, school: 'transmutation', castingTime: '1 ação', range: '9 metros', duration: 'Até 1 minuto', description: 'Você manifesta uma maravilha menor, um sinal de poder sobrenatural, dentro do alcance. Você cria um dos seguintes efeitos mágicos dentro do alcance.' },
+    { id: 'true_strike', name: 'Golpe Certeiro', level: 0, school: 'divination', castingTime: '1 ação', range: '9 metros', duration: 'Concentração, até 1 rodada', description: 'Você aponta o dedo para uma criatura dentro do alcance e recebe uma breve intuição sobre as defesas do alvo. No seu próximo turno, você tem vantagem na primeira jogada de ataque contra o alvo, considerando que essa magia não tenha terminado.' },
+    { id: 'vicious_mockery', name: 'Zombaria Feroz', level: 0, school: 'enchantment', castingTime: '1 ação', range: '18 metros', duration: 'Instantânea', description: 'Você despeja um fluxo de insultos impregnados com magia sutil numa criatura que você possa ver, dentro do alcance. Se o alvo puder ouvir você, ele deve ser bem sucedido num teste de resistência de Sabedoria ou sofrerá 1d4 de dano psíquico e terá desvantagem na próxima jogada de ataque que fizer antes do final do seu próximo turno.' },
+
+    // 1º NÍVEL
+    { id: 'alarm', name: 'Alarme', level: 1, school: 'abjuration', castingTime: '1 minuto', range: '9 metros', duration: '8 horas', description: 'Você define um alarme contra intrusos indesejados. Escolha uma porta, uma janela, ou uma área dentro do alcance que não seja maior que um cubo de 6 metros.' },
+    { id: 'animal_friendship', name: 'Amizade Animal', level: 1, school: 'enchantment', castingTime: '1 ação', range: '9 metros', duration: '24 horas', description: 'Essa magia permite você convencer uma besta que você não representa uma ameaça a ela. Escolha uma besta que você possa ver dentro do alcance.' },
+    { id: 'armor_of_agathys', name: 'Armadura de Agathys', level: 1, school: 'abjuration', castingTime: '1 ação', range: 'Pessoal', duration: '1 hora', description: 'Uma força mágica protetora envolve você, se manifestando como um frost espectral que cobre você e seu equipamento. Você ganha 5 pontos de vida temporários pela duração.' },
+    { id: 'arms_of_hadar', name: 'Braços de Hadar', level: 1, school: 'conjuration', castingTime: '1 ação', range: 'Pessoal (raio de 3 metros)', duration: 'Instantânea', description: 'Você invoca tentáculos sombrios da energia de Hadar. Criaturas à sua escolha que você possa ver num raio de 3 metros de você, devem fazer um teste de resistência de Força.' },
+    { id: 'bane', name: 'Perdição', level: 1, school: 'enchantment', castingTime: '1 ação', range: '9 metros', duration: 'Concentração, até 1 minuto', description: 'Até três criaturas, à sua escolha, que você possa ver dentro do alcance, devem realizar testes de resistência de Carisma. Sempre que um alvo que falhou no teste de resistência fizer uma jogada de ataque ou um teste de resistência antes da magia acabar, o alvo deve rolar um d4 e subtrair o número rolado da jogada de ataque ou teste de resistência.' },
+    { id: 'bless', name: 'Abençoar', level: 1, school: 'enchantment', castingTime: '1 ação', range: '9 metros', duration: 'Concentração, até 1 minuto', description: 'Você abençoa até três criaturas, à sua escolha, dentro do alcance. Sempre que um alvo fizer uma jogada de ataque ou um teste de resistência antes da magia acabar, o alvo pode rolar um d4 e somar o número rolado à jogada de ataque ou teste de resistência.' },
+    { id: 'burning_hands', name: 'Mãos Flamejantes', level: 1, school: 'evocation', castingTime: '1 ação', range: 'Pessoal (cone de 4,5 metros)', duration: 'Instantânea', description: 'Enquanto você mantém suas mãos com os polegares se tocando e os dedos estendidos, uma fina camada de chamas emana dos seus dedos estendidos. Cada criatura num cone de 4,5 metros deve fazer um teste de resistência de Destreza. Uma criatura sofre 3d6 de dano de fogo se falhar na resistência, ou metade desse dano se obtiver sucesso.' },
+    { id: 'charm_person', name: 'Enfeitiçar Pessoa', level: 1, school: 'enchantment', castingTime: '1 ação', range: '9 metros', duration: '1 hora', description: 'Você tenta enfeitiçar um humanoide que você possa ver dentro do alcance. Ele deve fazer um teste de resistência de Sabedoria e o faz com vantagem se você ou seus companheiros estiverem lutando contra ele.' },
+    { id: 'color_spray', name: 'Borrifo Colorido', level: 1, school: 'illusion', castingTime: '1 ação', range: 'Pessoal (cone de 4,5 metros)', duration: 'Instantânea', description: 'Uma explosão deslumbrante de luz colorida emana da sua mão. Role 6d10; o total é quantos pontos de vida de criaturas essa magia pode afetar.' },
+    { id: 'command', name: 'Comando', level: 1, school: 'enchantment', castingTime: '1 ação', range: '18 metros', duration: '1 rodada', description: 'Você fala uma palavra de comando de uma palavra para uma criatura que você possa ver, dentro do alcance. O alvo deve ser bem sucedido num teste de resistência de Sabedoria ou seguir o comando no próximo turno dele.' },
+    { id: 'comprehend_languages', name: 'Compreender Idiomas', level: 1, school: 'divination', castingTime: '1 ação', range: 'Pessoal', duration: '1 hora', description: 'Pela duração, você compreende o significado literal de qualquer linguagem falada que você ouvir.' },
+    { id: 'cure_wounds', name: 'Curar Ferimentos', level: 1, school: 'evocation', castingTime: '1 ação', range: 'Toque', duration: 'Instantânea', description: 'Uma criatura que você tocar recupera uma quantidade de pontos de vida igual a 1d8 + seu modificador de habilidade de conjuração.' },
+    { id: 'detect_magic', name: 'Detectar Magia', level: 1, school: 'divination', castingTime: '1 ação', range: 'Pessoal', duration: 'Concentração, até 10 minutos', description: 'Pela duração, você sente a presença de magia num raio de 9 metros de você.' },
+    { id: 'disguise_self', name: 'Disfarçar-se', level: 1, school: 'illusion', castingTime: '1 ação', range: 'Pessoal', duration: '1 hora', description: 'Você faz você mesmo – incluindo suas roupas, armadura, armas e outros pertences – parecer diferente até a magia acabar ou até você usar sua ação para dissipá-la.' },
+    { id: 'dissonant_whispers', name: 'Sussurros Dissonantes', level: 1, school: 'enchantment', castingTime: '1 ação', range: '18 metros', duration: 'Instantânea', description: 'Você sussurra uma melodia discordante que apenas uma criatura, à sua escolha, dentro do alcance pode ouvir, causando uma dor terrível na mente dela. O alvo deve fazer um teste de resistência de Sabedoria.' },
+    { id: 'expeditious_retreat', name: 'Retirada Expedita', level: 1, school: 'transmutation', castingTime: '1 ação bônus', range: 'Pessoal', duration: 'Concentração, até 10 minutos', description: 'Essa magia permite você se mover em uma velocidade incrível. Quando você conjura essa magia, e então com uma ação bônus em cada um dos seus turnos até a magia acabar, você pode realizar a ação de Disparada.' },
+    { id: 'false_life', name: 'Vida Ilusória', level: 1, school: 'necromancy', castingTime: '1 ação', range: 'Pessoal', duration: '1 hora', description: 'Fortalecendo-se com energia necromântica, você ganha 1d4 + 4 pontos de vida temporários pela duração.' },
+    { id: 'faerie_fire', name: 'Fogo das Fadas', level: 1, school: 'evocation', castingTime: '1 ação', range: '18 metros', duration: 'Concentração, até 1 minuto', description: 'Cada objeto num cubo de 6 metros dentro do alcance é delineado com luz azul, verde ou violeta (à sua escolha). Qualquer criatura na área quando a magia é conjurada também é delineada com luz se ela falhar num teste de resistência de Destreza.' },
+    { id: 'find_familiar', name: 'Encontrar Familiar', level: 1, school: 'conjuration', castingTime: '1 hora', range: '3 metros', duration: 'Instantânea', description: 'Você ganha os serviços de um familiar, um espírito que assume uma forma animal à sua escolha.' },
+    { id: 'fog_cloud', name: 'Nuvem de Névoa', level: 1, school: 'conjuration', castingTime: '1 ação', range: '36 metros', duration: 'Concentração, até 1 hora', description: 'Você cria uma esfera de 6 metros de raio de névoa centrada num ponto dentro do alcance. A névoa se espalha, dobrando esquinas. Ela permanece pela duração ou até um vento de velocidade moderada ou maior (pelo menos 15 quilômetros por hora) a dispersar.' },
+    { id: 'goodberry', name: 'Fruto Encantado', level: 1, school: 'transmutation', castingTime: '1 ação', range: 'Toque', duration: 'Instantânea', description: 'Até dez frutos aparecem na sua mão e são imbuídos com magia pela duração. Uma criatura pode usar sua ação para comer um fruto. Comer um fruto restaura 1 ponto de vida, e o fruto fornece nutrição suficiente para sustentar uma criatura por um dia.' },
+    { id: 'grease', name: 'Graxa', level: 1, school: 'conjuration', castingTime: '1 ação', range: '18 metros', duration: '1 minuto', description: 'Graxa escorregadia cobre o chão num quadrado de 3 metros centrado num ponto dentro do alcance e transforma ele em terreno difícil pela duração.' },
+    { id: 'guiding_bolt', name: 'Projétil Guiado', level: 1, school: 'evocation', castingTime: '1 ação', range: '36 metros', duration: '1 rodada', description: 'Um lampejo de luz voa em direção a uma criatura, à sua escolha, dentro do alcance. Faça um ataque à distância com magia contra o alvo. Se atingir, o alvo sofre 4d6 de dano radiante e o próximo ataque feito contra esse alvo antes do final do seu próximo turno tem vantagem, graças à luz divina mística cintilando no alvo até lá.' },
+    { id: 'healing_word', name: 'Palavra de Cura', level: 1, school: 'evocation', castingTime: '1 ação bônus', range: '18 metros', duration: 'Instantânea', description: 'Uma criatura, à sua escolha, que você possa ver dentro do alcance, recupera pontos de vida iguais a 1d4 + seu modificador de habilidade de conjuração.' },
+    { id: 'hellish_rebuke', name: 'Repreensão Infernal', level: 1, school: 'evocation', castingTime: '1 reação', range: '18 metros', duration: 'Instantânea', description: 'Você aponta seu dedo e a criatura que causou dano a você é momentaneamente cercada por chamas infernais. A criatura deve fazer um teste de resistência de Destreza. Ela sofre 2d10 de dano de fogo se falhar na resistência, ou metade desse dano se obtiver sucesso.' }
+    ];
+
+        // Classes e suas características de conjuração
+        const classData = {
+            artificer: { spellcastingAbility: 'int', spellcaster: true, preparedCaster: true },
+            bard: { spellcastingAbility: 'cha', spellcaster: true, preparedCaster: false },
+            cleric: { spellcastingAbility: 'wis', spellcaster: true, preparedCaster: true },
+            druid: { spellcastingAbility: 'wis', spellcaster: true, preparedCaster: true },
+            paladin: { spellcastingAbility: 'cha', spellcaster: true, preparedCaster: true },
+            ranger: { spellcastingAbility: 'wis', spellcaster: true, preparedCaster: false },
+            sorcerer: { spellcastingAbility: 'cha', spellcaster: true, preparedCaster: false },
+            warlock: { spellcastingAbility: 'cha', spellcaster: true, preparedCaster: false, pactMagic: true },
+            wizard: { spellcastingAbility: 'int', spellcaster: true, preparedCaster: true },
+            barbarian: { spellcaster: false },
+            fighter: { spellcaster: false },
+            monk: { spellcaster: false },
+            rogue: { spellcaster: false }
+        };
+
+        // Tabela de espaços de magia por nível
+        const spellSlotTable = {
+            1: [2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            2: [3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            3: [4, 2, 0, 0, 0, 0, 0, 0, 0, 0],
+            4: [4, 3, 0, 0, 0, 0, 0, 0, 0, 0],
+            5: [4, 3, 2, 0, 0, 0, 0, 0, 0, 0],
+            6: [4, 3, 3, 0, 0, 0, 0, 0, 0, 0],
+            7: [4, 3, 3, 1, 0, 0, 0, 0, 0, 0],
+            8: [4, 3, 3, 2, 0, 0, 0, 0, 0, 0],
+            9: [4, 3, 3, 3, 1, 0, 0, 0, 0, 0],
+            10: [4, 3, 3, 3, 2, 0, 0, 0, 0, 0],
+            11: [4, 3, 3, 3, 2, 1, 0, 0, 0, 0],
+            12: [4, 3, 3, 3, 2, 1, 0, 0, 0, 0],
+            13: [4, 3, 3, 3, 2, 1, 1, 0, 0, 0],
+            14: [4, 3, 3, 3, 2, 1, 1, 0, 0, 0],
+            15: [4, 3, 3, 3, 2, 1, 1, 1, 0, 0],
+            16: [4, 3, 3, 3, 2, 1, 1, 1, 0, 0],
+            17: [4, 3, 3, 3, 2, 1, 1, 1, 1, 0],
+            18: [4, 3, 3, 3, 3, 1, 1, 1, 1, 0],
+            19: [4, 3, 3, 3, 3, 2, 1, 1, 1, 1],
+            20: [4, 3, 3, 3, 3, 2, 2, 1, 1, 1]
+        };
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharacterSheet();
+        });
+
+        function initializeCharacterSheet() {
+            generateAbilities();
+            generateSkills();
+            generateSavingThrows();
+            updateCalculatedValues();
+        }
+
+        function generateAbilities() {
+            const abilitiesDiv = document.getElementById('abilities');
+            abilitiesDiv.innerHTML = '';
+
+            for (const [key, ability] of Object.entries(abilities)) {
+                const abilityDiv = document.createElement('div');
+                abilityDiv.className = 'row mb-2 align-items-center';
+                
+                const modifier = getModifier(character.abilities[key]);
+                const modifierStr = modifier >= 0 ? `+${modifier}` : `${modifier}`;
+
+                abilityDiv.innerHTML = `
+                    <div class="col-3">
+                        <strong>${ability.short}</strong>
+                    </div>
+                    <div class="col-4">
+                        <input type="number" class="form-control ability-score" 
+                               id="${key}Score" value="${character.abilities[key]}" 
+                               min="1" max="30" onchange="updateAbilityScore('${key}', this.value)">
+                    </div>
+                    <div class="col-3 text-center">
+                        <span class="modifier" id="${key}Modifier">${modifierStr}</span>
+                    </div>
+                    <div class="col-2">
+                        <button class="btn btn-primary dice-btn" onclick="rollAbility('${key}')">
+                            <i class="fas fa-dice-d20"></i>
+                        </button>
+                    </div>
+                `;
+                
+                abilitiesDiv.appendChild(abilityDiv);
+            }
+        }
+
+        function generateSkills() {
+            const skillsDiv = document.getElementById('skills');
+            skillsDiv.innerHTML = '';
+
+            for (const [key, skill] of Object.entries(skills)) {
+                const skillDiv = document.createElement('div');
+                skillDiv.className = 'skill-row d-flex align-items-center';
+                
+                const abilityMod = getModifier(character.abilities[skill.ability]);
+                const profBonus = character.skillProficiencies.includes(key) ? getProficiencyBonus() : 0;
+                const totalBonus = abilityMod + profBonus;
+                const totalBonusStr = totalBonus >= 0 ? `+${totalBonus}` : `${totalBonus}`;
+
+                skillDiv.innerHTML = `
+                    <div class="proficiency-circle ${character.skillProficiencies.includes(key) ? 'proficient' : ''}" 
+                         onclick="toggleSkillProficiency('${key}')"></div>
+                    <div class="flex-grow-1">${skill.name}</div>
+                    <div class="me-2">${totalBonusStr}</div>
+                    <button class="btn btn-primary dice-btn" onclick="rollSkill('${key}')">
+                        <i class="fas fa-dice-d20"></i>
+                    </button>
+                `;
+                
+                skillsDiv.appendChild(skillDiv);
+            }
+        }
+
+        function generateSavingThrows() {
+            const savingThrowsDiv = document.getElementById('savingThrows');
+            savingThrowsDiv.innerHTML = '';
+
+            for (const [key, ability] of Object.entries(abilities)) {
+                const saveDiv = document.createElement('div');
+                saveDiv.className = 'skill-row d-flex align-items-center mb-1';
+                
+                const abilityMod = getModifier(character.abilities[key]);
+                const profBonus = character.savingThrowProficiencies.includes(key) ? getProficiencyBonus() : 0;
+                const totalBonus = abilityMod + profBonus;
+                const totalBonusStr = totalBonus >= 0 ? `+${totalBonus}` : `${totalBonus}`;
+
+                saveDiv.innerHTML = `
+                    <div class="proficiency-circle ${character.savingThrowProficiencies.includes(key) ? 'proficient' : ''}" 
+                         onclick="toggleSavingThrowProficiency('${key}')"></div>
+                    <div class="flex-grow-1">${ability.name}</div>
+                    <div class="me-2">${totalBonusStr}</div>
+                    <button class="btn btn-primary dice-btn" onclick="rollSavingThrow('${key}')">
+                        <i class="fas fa-dice-d20"></i>
+                    </button>
+                `;
+                
+                savingThrowsDiv.appendChild(saveDiv);
+            }
+        }
+
+        function updateAbilityScore(ability, value) {
+            character.abilities[ability] = parseInt(value);
+            updateModifier(ability);
+            updateCalculatedValues();
+            generateSkills();
+            generateSavingThrows();
+        }
+
+        function updateModifier(ability) {
+            const modifier = getModifier(character.abilities[ability]);
+            const modifierStr = modifier >= 0 ? `+${modifier}` : `${modifier}`;
+            document.getElementById(`${ability}Modifier`).textContent = modifierStr;
+        }
+
+        function getModifier(score) {
+            return Math.floor((score - 10) / 2);
+        }
+
+        function getProficiencyBonus() {
+            return Math.ceil(character.level / 4) + 1;
+        }
+
+        function toggleSkillProficiency(skill) {
+            const index = character.skillProficiencies.indexOf(skill);
+            if (index > -1) {
+                character.skillProficiencies.splice(index, 1);
+            } else {
+                character.skillProficiencies.push(skill);
+            }
+            generateSkills();
+        }
+
+        function toggleSavingThrowProficiency(ability) {
+            const index = character.savingThrowProficiencies.indexOf(ability);
+            if (index > -1) {
+                character.savingThrowProficiencies.splice(index, 1);
+            } else {
+                character.savingThrowProficiencies.push(ability);
+            }
+            generateSavingThrows();
+        }
+
+        function updateLevel() {
+            character.level = parseInt(document.getElementById('characterLevel').value);
+            updateCalculatedValues();
+            generateSkills();
+            generateSavingThrows();
+            updateSpellSlots();
+        }
+
+        function updateClassFeatures() {
+            character.class = document.getElementById('characterClass').value;
+            updateCalculatedValues();
+            updateSpellSlots();
+        }
+
+        function updateCalculatedValues() {
+            // Atualizar bônus de proficiência
+            document.getElementById('proficiencyBonus').value = `+${getProficiencyBonus()}`;
+            
+            // Atualizar iniciativa
+            const dexMod = getModifier(character.abilities.dex);
+            const initiativeBonus = dexMod >= 0 ? `+${dexMod}` : `${dexMod}`;
+            document.getElementById('initiativeBonus').textContent = initiativeBonus;
+
+            // Atualizar dados de conjuração se aplicável
+            if (character.class && classData[character.class] && classData[character.class].spellcaster) {
+                const spellAbility = classData[character.class].spellcastingAbility;
+                const spellMod = getModifier(character.abilities[spellAbility]);
+                const profBonus = getProficiencyBonus();
+                const spellSaveDC = 8 + profBonus + spellMod;
+                
+                document.getElementById('spellcastingMod').value = spellMod >= 0 ? `+${spellMod}` : `${spellMod}`;
+                document.getElementById('spellSaveDC').value = spellSaveDC;
+                character.spellcastingAbility = spellAbility;
+            }
+        }
+
+        function updateSpellSlots() {
+            const spellSlotsDiv = document.getElementById('spellSlots');
+            
+            if (!character.class || !classData[character.class] || !classData[character.class].spellcaster) {
+                spellSlotsDiv.innerHTML = '<p class="text-muted">Esta classe não possui magias</p>';
+                return;
+            }
+
+            // Determinar nível de conjurador baseado na classe
+            let casterLevel = character.level;
+            if (character.class === 'paladin' || character.class === 'ranger') {
+                casterLevel = Math.max(1, Math.floor(character.level / 2));
+            } else if (character.class === 'artificer') {
+                casterLevel = Math.max(1, Math.floor((character.level + 1) / 2));
+            }
+
+            const slots = spellSlotTable[Math.min(casterLevel, 20)] || [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            
+            spellSlotsDiv.innerHTML = '';
+            
+            for (let level = 1; level <= 9; level++) {
+                if (slots[level - 1] > 0) {
+                    const slotDiv = document.createElement('div');
+                    slotDiv.className = 'mb-2';
+                    slotDiv.innerHTML = `
+                        <div class="d-flex align-items-center">
+                            <span class="me-2">Nível ${level}:</span>
+                            <div id="spellSlotLevel${level}">
+                                ${Array(slots[level - 1]).fill(0).map((_, i) => 
+                                    `<span class="spell-slot" data-level="${level}" data-slot="${i}" onclick="toggleSpellSlot(${level}, ${i})"></span>`
+                                ).join('')}
+                            </div>
+                        </div>
+                    `;
+                    spellSlotsDiv.appendChild(slotDiv);
+                }
+            }
+
+            // Inicializar espaços de magia se não existirem
+            for (let level = 1; level <= 9; level++) {
+                if (!character.spellSlots[level]) {
+                    character.spellSlots[level] = Array(slots[level - 1] || 0).fill(false);
+                }
+            }
+        }
+
+        function toggleSpellSlot(level, slot) {
+            if (!character.spellSlots[level]) return;
+            
+            character.spellSlots[level][slot] = !character.spellSlots[level][slot];
+            
+            const slotElement = document.querySelector(`[data-level="${level}"][data-slot="${slot}"]`);
+            if (character.spellSlots[level][slot]) {
+                slotElement.classList.add('used');
+            } else {
+                slotElement.classList.remove('used');
+            }
+        }
+
+        // Funções de rolagem de dados
+        function rollDice(sides, modifier = 0, label = '') {
+            const roll = Math.floor(Math.random() * sides) + 1;
+            const total = roll + modifier;
+            
+            let result = `<h3>${total}</h3>`;
+            result += `<p>d${sides}: ${roll}`;
+            if (modifier !== 0) {
+                result += ` ${modifier >= 0 ? '+' : ''}${modifier}`;
+            }
+            result += '</p>';
+            
+            showDiceResult(label || `Rolagem d${sides}`, result);
+            return total;
+        }
+
+        function rollAbility(ability) {
+            const modifier = getModifier(character.abilities[ability]);
+            rollDice(20, modifier, `Teste de ${abilities[ability].name}`);
+        }
+
+        function rollSkill(skill) {
+            const skillData = skills[skill];
+            const abilityMod = getModifier(character.abilities[skillData.ability]);
+            const profBonus = character.skillProficiencies.includes(skill) ? getProficiencyBonus() : 0;
+            const totalBonus = abilityMod + profBonus;
+            
+            rollDice(20, totalBonus, `Teste de ${skillData.name}`);
+        }
+
+        function rollSavingThrow(ability) {
+            const abilityMod = getModifier(character.abilities[ability]);
+            const profBonus = character.savingThrowProficiencies.includes(ability) ? getProficiencyBonus() : 0;
+            const totalBonus = abilityMod + profBonus;
+            
+            rollDice(20, totalBonus, `TR de ${abilities[ability].name}`);
+        }
+
+        function rollInitiative() {
+            const dexMod = getModifier(character.abilities.dex);
+            rollDice(20, dexMod, 'Iniciativa');
+        }
+
+        function showDiceResult(title, content) {
+            document.getElementById('diceResultTitle').textContent = title;
+            document.getElementById('diceResultContent').innerHTML = content;
+            new bootstrap.Modal(document.getElementById('diceResultModal')).show();
+        }
+
+        // Funções de ataque
+        function addAttack() {
+            const attack = {
+                id: Date.now(),
+                name: 'Novo Ataque',
+                bonus: 0,
+                damage: '1d6',
+                damageType: 'slashing',
+                notes: ''
+            };
+            
+            character.attacks.push(attack);
+            renderAttacks();
+        }
+
+        function renderAttacks() {
+            const attacksDiv = document.getElementById('attacks');
+            
+            if (character.attacks.length === 0) {
+                attacksDiv.innerHTML = '<p class="text-muted">Nenhum ataque configurado</p>';
+                return;
+            }
+
+            attacksDiv.innerHTML = character.attacks.map(attack => `
+                <div class="card mb-2">
+                    <div class="card-body p-2">
+                        <div class="row">
+                            <div class="col-8">
+                                <input type="text" class="form-control form-control-sm mb-1" 
+                                       value="${attack.name}" 
+                                       onchange="updateAttack(${attack.id}, 'name', this.value)">
+                                <small class="text-muted">${attack.damage} ${attack.damageType}</small>
+                            </div>
+                            <div class="col-4 text-end">
+                                <button class="btn btn-primary btn-sm mb-1" onclick="rollAttack(${attack.id})">
+                                    <i class="fas fa-dice-d20"></i> +${attack.bonus}
+                                </button>
+                                <button class="btn btn-success btn-sm mb-1" onclick="rollDamage(${attack.id})">
+                                    <i class="fas fa-dice-d6"></i>
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="removeAttack(${attack.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="row mt-1">
+                            <div class="col-4">
+                                <input type="number" class="form-control form-control-sm" 
+                                       placeholder="Bônus" value="${attack.bonus}"
+                                       onchange="updateAttack(${attack.id}, 'bonus', parseInt(this.value) || 0)">
+                            </div>
+                            <div class="col-4">
+                                <input type="text" class="form-control form-control-sm" 
+                                       placeholder="Dano" value="${attack.damage}"
+                                       onchange="updateAttack(${attack.id}, 'damage', this.value)">
+                            </div>
+                            <div class="col-4">
+                                <select class="form-select form-select-sm" 
+                                        onchange="updateAttack(${attack.id}, 'damageType', this.value)">
+                                    <option value="slashing" ${attack.damageType === 'slashing' ? 'selected' : ''}>Cortante</option>
+                                    <option value="piercing" ${attack.damageType === 'piercing' ? 'selected' : ''}>Perfurante</option>
+                                    <option value="bludgeoning" ${attack.damageType === 'bludgeoning' ? 'selected' : ''}>Impacto</option>
+                                    <option value="fire" ${attack.damageType === 'fire' ? 'selected' : ''}>Fogo</option>
+                                    <option value="cold" ${attack.damageType === 'cold' ? 'selected' : ''}>Gelo</option>
+                                    <option value="lightning" ${attack.damageType === 'lightning' ? 'selected' : ''}>Raio</option>
+                                    <option value="thunder" ${attack.damageType === 'thunder' ? 'selected' : ''}>Trovão</option>
+                                    <option value="acid" ${attack.damageType === 'acid' ? 'selected' : ''}>Ácido</option>
+                                    <option value="poison" ${attack.damageType === 'poison' ? 'selected' : ''}>Veneno</option>
+                                    <option value="psychic" ${attack.damageType === 'psychic' ? 'selected' : ''}>Psíquico</option>
+                                    <option value="necrotic" ${attack.damageType === 'necrotic' ? 'selected' : ''}>Necrótico</option>
+                                    <option value="radiant" ${attack.damageType === 'radiant' ? 'selected' : ''}>Radiante</option>
+                                    <option value="force" ${attack.damageType === 'force' ? 'selected' : ''}>Energia</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateAttack(id, property, value) {
+            const attack = character.attacks.find(a => a.id === id);
+            if (attack) {
+                attack[property] = value;
+                renderAttacks();
+            }
+        }
+
+        function removeAttack(id) {
+            character.attacks = character.attacks.filter(a => a.id !== id);
+            renderAttacks();
+        }
+
+        function rollAttack(id) {
+            const attack = character.attacks.find(a => a.id === id);
+            if (attack) {
+                rollDice(20, attack.bonus, `Ataque: ${attack.name}`);
+            }
+        }
+
+        function rollDamage(id) {
+            const attack = character.attacks.find(a => a.id === id);
+            if (attack) {
+                const diceMatch = attack.damage.match(/(\d+)d(\d+)([+-]\d+)?/);
+                if (diceMatch) {
+                    const numDice = parseInt(diceMatch[1]);
+                    const diceSize = parseInt(diceMatch[2]);
+                    const modifier = diceMatch[3] ? parseInt(diceMatch[3]) : 0;
+                    
+                    let total = modifier;
+                    let rollDetails = [];
+                    
+                    for (let i = 0; i < numDice; i++) {
+                        const roll = Math.floor(Math.random() * diceSize) + 1;
+                        total += roll;
+                        rollDetails.push(roll);
+                    }
+                    
+                    let result = `<h3>${total}</h3>`;
+                    result += `<p>${attack.damage}: [${rollDetails.join(', ')}]`;
+                    if (modifier !== 0) {
+                        result += ` ${modifier >= 0 ? '+' : ''}${modifier}`;
+                    }
+                    result += `</p>`;
+                    result += `<small>Tipo: ${attack.damageType}</small>`;
+                    
+                    showDiceResult(`Dano: ${attack.name}`, result);
+                } else {
+                    showDiceResult('Erro', 'Formato de dano inválido');
+                }
+            }
+        }
+
+        // Funções de equipamento
+        function showEquipmentLibrary() {
+            renderEquipmentLibrary();
+            new bootstrap.Modal(document.getElementById('equipmentLibraryModal')).show();
+        }
+
+        function renderEquipmentLibrary() {
+            const equipmentList = document.getElementById('equipmentList');
+            const category = document.getElementById('equipmentCategory').value;
+            const search = document.getElementById('equipmentSearch').value.toLowerCase();
+            
+            let filteredEquipment = equipmentLibrary;
+            
+            if (category) {
+                filteredEquipment = filteredEquipment.filter(item => item.type === category);
+            }
+            
+            if (search) {
+                filteredEquipment = filteredEquipment.filter(item => 
+                    item.name.toLowerCase().includes(search)
+                );
+            }
+
+            equipmentList.innerHTML = filteredEquipment.map(item => `
+                <div class="equipment-item">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <strong>${item.name}</strong>
+                            <br>
+                            <small class="text-muted">
+                                ${item.type === 'weapon' ? `Dano: ${item.damage} ${item.damageType}` : ''}
+                                ${item.type === 'armor' ? `CA: ${item.ac}${item.maxDex !== null && item.maxDex !== undefined ? ` + Des (máx ${item.maxDex})` : ''}` : ''}
+                                ${item.type === 'shield' ? `CA: +${item.ac}` : ''}
+                                ${item.cost ? ` | Custo: ${item.cost}` : ''}
+                                ${item.weight ? ` | Peso: ${item.weight} lb` : ''}
+                            </small>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="addEquipment('${item.id}')">
+                            Adicionar
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addEquipment(itemId) {
+            const item = equipmentLibrary.find(e => e.id === itemId);
+            if (item) {
+                const equipment = {
+                    ...item,
+                    equipped: false,
+                    quantity: 1
+                };
+                character.equipment.push(equipment);
+                renderEquipment();
+                updateArmorClass();
+                bootstrap.Modal.getInstance(document.getElementById('equipmentLibraryModal')).hide();
+            }
+        }
+
+        function renderEquipment() {
+            const equipmentDiv = document.getElementById('equipment');
+            
+            if (character.equipment.length === 0) {
+                equipmentDiv.innerHTML = '<p class="text-muted">Nenhum equipamento adicionado</p>';
+                return;
+            }
+
+            equipmentDiv.innerHTML = character.equipment.map((item, index) => `
+                <div class="equipment-item">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" 
+                                   ${item.equipped ? 'checked' : ''} 
+                                   onchange="toggleEquipment(${index})">
+                            <label class="form-check-label">
+                                <strong>${item.name}</strong>
+                                ${item.quantity > 1 ? ` (${item.quantity})` : ''}
+                                <br>
+                                <small class="text-muted">
+                                    ${item.type === 'weapon' ? `${item.damage} ${item.damageType}` : ''}
+                                    ${item.type === 'armor' ? `CA: ${item.ac}` : ''}
+                                    ${item.type === 'shield' ? `CA: +${item.ac}` : ''}
+                                    ${item.equipped ? ' (Equipado)' : ''}
+                                </small>
+                            </label>
+                        </div>
+                        <button class="btn btn-danger btn-sm" onclick="removeEquipment(${index})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleEquipment(index) {
+            character.equipment[index].equipped = !character.equipment[index].equipped;
+            renderEquipment();
+            updateArmorClass();
+            updateAttacksFromWeapons();
+        }
+
+        function removeEquipment(index) {
+            character.equipment.splice(index, 1);
+            renderEquipment();
+            updateArmorClass();
+            updateAttacksFromWeapons();
+        }
+
+        function updateArmorClass() {
+            let baseAC = 10;
+            let dexMod = getModifier(character.abilities.dex);
+            let armorBonus = 0;
+            let shieldBonus = 0;
+            let maxDexBonus = null;
+
+            // Verificar armadura equipada
+            const equippedArmor = character.equipment.find(item => 
+                item.equipped && item.type === 'armor'
+            );
+            
+            if (equippedArmor) {
+                baseAC = equippedArmor.ac;
+                if (equippedArmor.maxDex !== null && equippedArmor.maxDex !== undefined) {
+                    maxDexBonus = equippedArmor.maxDex;
+                } else if (equippedArmor.category === 'heavy') {
+                    maxDexBonus = 0;
+                }
+            }
+
+            // Verificar escudo equipado
+            const equippedShield = character.equipment.find(item => 
+                item.equipped && item.type === 'shield'
+            );
+            
+            if (equippedShield) {
+                shieldBonus = equippedShield.ac;
+            }
+
+            // Aplicar modificador de Destreza
+            if (maxDexBonus !== null) {
+                dexMod = Math.min(dexMod, maxDexBonus);
+            }
+
+            const totalAC = baseAC + Math.max(0, dexMod) + shieldBonus;
+            document.getElementById('armorClass').value = totalAC;
+        }
+
+        function updateAttacksFromWeapons() {
+            // Remove ataques automáticos anteriores
+            character.attacks = character.attacks.filter(attack => !attack.fromWeapon);
+
+            // Adiciona ataques das armas equipadas
+            const equippedWeapons = character.equipment.filter(item => 
+                item.equipped && item.type === 'weapon'
+            );
+
+            equippedWeapons.forEach(weapon => {
+                let attackBonus = getProficiencyBonus(); // Assumindo proficiência
+                
+                // Determinar modificador de atributo
+                if (weapon.properties && weapon.properties.includes('finesse')) {
+                    // Finesse: usa o maior entre FOR e DES
+                    attackBonus += Math.max(getModifier(character.abilities.str), getModifier(character.abilities.dex));
+                } else if (weapon.properties && (weapon.properties.includes('thrown') || weapon.range)) {
+                    // Arma à distância: usa DES
+                    attackBonus += getModifier(character.abilities.dex);
+                } else {
+                    // Arma corpo a corpo: usa FOR
+                    attackBonus += getModifier(character.abilities.str);
+                }
+
+                const attack = {
+                    id: Date.now() + Math.random(),
+                    name: weapon.name,
+                    bonus: attackBonus,
+                    damage: weapon.damage,
+                    damageType: weapon.damageType,
+                    notes: weapon.properties ? weapon.properties.join(', ') : '',
+                    fromWeapon: true
+                };
+
+                character.attacks.push(attack);
+            });
+
+            renderAttacks();
+        }
+
+        // Funções de magia
+        function showSpellLibrary() {
+            renderSpellLibrary();
+            new bootstrap.Modal(document.getElementById('spellLibraryModal')).show();
+        }
+
+        function renderSpellLibrary() {
+            const spellList = document.getElementById('spellList');
+            const level = document.getElementById('spellLevel').value;
+            const school = document.getElementById('spellSchool').value;
+            const search = document.getElementById('spellSearch').value.toLowerCase();
+            
+            let filteredSpells = spellLibrary;
+            
+            if (level !== '') {
+                filteredSpells = filteredSpells.filter(spell => spell.level === parseInt(level));
+            }
+            
+            if (school) {
+                filteredSpells = filteredSpells.filter(spell => spell.school === school);
+            }
+            
+            if (search) {
+                filteredSpells = filteredSpells.filter(spell => 
+                    spell.name.toLowerCase().includes(search)
+                );
+            }
+
+            spellList.innerHTML = filteredSpells.map(spell => `
+                <div class="equipment-item">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <strong>${spell.name}</strong>
+                            <span class="badge bg-primary ms-2">
+                                ${spell.level === 0 ? 'Truque' : `Nível ${spell.level}`}
+                            </span>
+                            <br>
+                            <small class="text-muted">
+                                ${spell.school} | ${spell.castingTime} | ${spell.range} | ${spell.duration}
+                            </small>
+                            <br>
+                            <small>${spell.description}</small>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="addSpell('${spell.id}')">
+                            Adicionar
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addSpell(spellId) {
+            const spell = spellLibrary.find(s => s.id === spellId);
+            if (spell && !character.spells.find(s => s.id === spellId)) {
+                character.spells.push({...spell, prepared: true});
+                renderSpells();
+                bootstrap.Modal.getInstance(document.getElementById('spellLibraryModal')).hide();
+            }
+        }
+
+        function renderSpells() {
+            const spellsDiv = document.getElementById('spells');
+            
+            if (character.spells.length === 0) {
+                spellsDiv.innerHTML = '<p class="text-muted">Nenhuma magia conhecida</p>';
+                return;
+            }
+
+            // Agrupar magias por nível
+            const spellsByLevel = character.spells.reduce((acc, spell) => {
+                if (!acc[spell.level]) acc[spell.level] = [];
+                acc[spell.level].push(spell);
+                return acc;
+            }, {});
+
+            let spellsHTML = '';
+            
+            Object.keys(spellsByLevel)
+                .sort((a, b) => parseInt(a) - parseInt(b))
+                .forEach(level => {
+                    const levelName = level === '0' ? 'Truques' : `Nível ${level}`;
+                    spellsHTML += `
+                        <div class="mb-3">
+                            <h6 class="text-primary">${levelName}</h6>
+                            ${spellsByLevel[level].map(spell => `
+                                <div class="equipment-item mb-2">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" 
+                                                       ${spell.prepared ? 'checked' : ''} 
+                                                       onchange="toggleSpellPrepared('${spell.id}')"
+                                                       ${spell.level === 0 ? 'disabled' : ''}>
+                                                <label class="form-check-label">
+                                                    <strong>${spell.name}</strong>
+                                                    ${spell.prepared || spell.level === 0 ? ' (Preparada)' : ''}
+                                                </label>
+                                            </div>
+                                            <small class="text-muted d-block">
+                                                ${spell.castingTime} | ${spell.range} | ${spell.duration}
+                                            </small>
+                                            <small class="text-muted">${spell.description}</small>
+                                        </div>
+                                        <div class="ms-2">
+                                            ${spell.level > 0 ? `
+                                                <button class="btn btn-success btn-sm mb-1" 
+                                                        onclick="castSpell('${spell.id}', ${spell.level})"
+                                                        ${!hasAvailableSpellSlot(spell.level) ? 'disabled' : ''}>
+                                                    <i class="fas fa-magic"></i>
+                                                </button>
+                                            ` : `
+                                                <button class="btn btn-success btn-sm mb-1" 
+                                                        onclick="castCantrip('${spell.id}')">
+                                                    <i class="fas fa-magic"></i>
+                                                </button>
+                                            `}
+                                            <button class="btn btn-danger btn-sm" onclick="removeSpell('${spell.id}')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                });
+
+            spellsDiv.innerHTML = spellsHTML;
+        }
+
+        function toggleSpellPrepared(spellId) {
+            const spell = character.spells.find(s => s.id === spellId);
+            if (spell) {
+                spell.prepared = !spell.prepared;
+                renderSpells();
+            }
+        }
+
+        function removeSpell(spellId) {
+            character.spells = character.spells.filter(s => s.id !== spellId);
+            renderSpells();
+        }
+
+        function hasAvailableSpellSlot(level) {
+            if (!character.spellSlots[level]) return false;
+            return character.spellSlots[level].some(slot => !slot);
+        }
+
+        function castSpell(spellId, level) {
+            const spell = character.spells.find(s => s.id === spellId);
+            if (!spell || !hasAvailableSpellSlot(level)) return;
+
+            // Usar o primeiro espaço disponível
+            const slotIndex = character.spellSlots[level].findIndex(slot => !slot);
+            if (slotIndex !== -1) {
+                character.spellSlots[level][slotIndex] = true;
+                
+                // Atualizar visual
+                const slotElement = document.querySelector(`[data-level="${level}"][data-slot="${slotIndex}"]`);
+                if (slotElement) {
+                    slotElement.classList.add('used');
+                }
+
+                showDiceResult(`Magia Conjurada: ${spell.name}`, `
+                    <h4>${spell.name}</h4>
+                    <p><strong>Nível:</strong> ${level}</p>
+                    <p><strong>Tempo de Conjuração:</strong> ${spell.castingTime}</p>
+                    <p><strong>Alcance:</strong> ${spell.range}</p>
+                    <p><strong>Duração:</strong> ${spell.duration}</p>
+                    <p><strong>Descrição:</strong> ${spell.description}</p>
+                `);
+
+                renderSpells();
+            }
+        }
+
+        function castCantrip(spellId) {
+            const spell = character.spells.find(s => s.id === spellId);
+            if (!spell) return;
+
+            showDiceResult(`Truque Conjurado: ${spell.name}`, `
+                <h4>${spell.name}</h4>
+                <p><strong>Tempo de Conjuração:</strong> ${spell.castingTime}</p>
+                <p><strong>Alcance:</strong> ${spell.range}</p>
+                <p><strong>Duração:</strong> ${spell.duration}</p>
+                <p><strong>Descrição:</strong> ${spell.description}</p>
+            `);
+        }
+
+        // Funções de imagem
+        function loadImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('characterImage').src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Filtros da biblioteca de equipamentos
+        document.getElementById('equipmentCategory').addEventListener('change', renderEquipmentLibrary);
+        document.getElementById('equipmentSearch').addEventListener('input', renderEquipmentLibrary);
+
+        // Filtros da biblioteca de magias
+        document.getElementById('spellLevel').addEventListener('change', renderSpellLibrary);
+        document.getElementById('spellSchool').addEventListener('change', renderSpellLibrary);
+        document.getElementById('spellSearch').addEventListener('input', renderSpellLibrary);
+
+        // Funções de importação/exportação
+        function exportCharacter() {
+            // Coletar dados do formulário
+            character.name = document.getElementById('characterName').value;
+            character.class = document.getElementById('characterClass').value;
+            character.level = parseInt(document.getElementById('characterLevel').value);
+            character.race = document.getElementById('characterRace').value;
+            character.background = document.getElementById('characterBackground').value;
+            character.hp.max = parseInt(document.getElementById('maxHP').value) || 0;
+            character.hp.current = parseInt(document.getElementById('currentHP').value) || 0;
+            character.hp.temp = parseInt(document.getElementById('tempHP').value) || 0;
+            character.ac = parseInt(document.getElementById('armorClass').value) || 10;
+            character.notes = document.getElementById('notes').value;
+
+            const dataStr = JSON.stringify(character, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `${character.name || 'personagem'}_dnd.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function importCharacter(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const importedCharacter = JSON.parse(e.target.result);
+                        
+                        // Validar estrutura básica
+                        if (importedCharacter && typeof importedCharacter === 'object') {
+                            character = { ...character, ...importedCharacter };
+                            loadCharacterData();
+                            alert('Personagem importado com sucesso!');
+                        } else {
+                            alert('Arquivo inválido!');
+                        }
+                    } catch (error) {
+                        alert('Erro ao importar arquivo: ' + error.message);
+                    }
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        function loadCharacterData() {
+            // Carregar dados básicos
+            document.getElementById('characterName').value = character.name || '';
+            document.getElementById('characterClass').value = character.class || '';
+            document.getElementById('characterLevel').value = character.level || 1;
+            document.getElementById('characterRace').value = character.race || '';
+            document.getElementById('characterBackground').value = character.background || '';
+            document.getElementById('maxHP').value = character.hp.max || 0;
+            document.getElementById('currentHP').value = character.hp.current || 0;
+            document.getElementById('tempHP').value = character.hp.temp || 0;
+            document.getElementById('armorClass').value = character.ac || 10;
+            document.getElementById('notes').value = character.notes || '';
+
+            // Atualizar atributos
+            for (const ability in character.abilities) {
+                const element = document.getElementById(`${ability}Score`);
+                if (element) {
+                    element.value = character.abilities[ability];
+                }
+            }
+
+            // Recarregar interface
+            initializeCharacterSheet();
+            renderAttacks();
+            renderEquipment();
+            renderSpells();
+            updateClassFeatures();
+            updateLevel();
+        }
+
+        // Funções para equipamentos e magias personalizados
+        function showCustomEquipmentForm() {
+            // Implementar formulário para equipamento personalizado
+            const customName = prompt('Nome do equipamento:');
+            if (customName) {
+                const customEquipment = {
+                    id: 'custom_' + Date.now(),
+                    name: customName,
+                    type: 'gear',
+                    category: 'custom',
+                    equipped: false,
+                    quantity: 1,
+                    cost: '0 gp',
+                    weight: 0
+                };
+                
+                character.equipment.push(customEquipment);
+                renderEquipment();
+                bootstrap.Modal.getInstance(document.getElementById('equipmentLibraryModal')).hide();
+            }
+        }
+
+        function showCustomSpellForm() {
+            // Implementar formulário para magia personalizada
+            const customName = prompt('Nome da magia:');
+            if (customName) {
+                const level = parseInt(prompt('Nível da magia (0-9):')) || 0;
+                const customSpell = {
+                    id: 'custom_' + Date.now(),
+                    name: customName,
+                    level: level,
+                    school: 'custom',
+                    castingTime: '1 ação',
+                    range: '30 pés',
+                    duration: 'Instantânea',
+                    description: 'Magia personalizada',
+                    prepared: true
+                };
+                
+                character.spells.push(customSpell);
+                renderSpells();
+                bootstrap.Modal.getInstance(document.getElementById('spellLibraryModal')).hide();
+            }
+        }
+
+        // Auto-save no localStorage (versão simplificada)
+        function autoSave() {
+            try {
+                // Coleta dados atuais
+                character.name = document.getElementById('characterName').value;
+                character.class = document.getElementById('characterClass').value;
+                character.level = parseInt(document.getElementById('characterLevel').value);
+                character.race = document.getElementById('characterRace').value;
+                character.background = document.getElementById('characterBackground').value;
+                character.notes = document.getElementById('notes').value;
+                
+                // Salva em variável temporária (não usa localStorage devido às restrições)
+                window.tempCharacterSave = character;
+            } catch (error) {
+                console.log('Auto-save não disponível');
+            }
+        }
+
+        // Auto-save a cada 30 segundos
+        setInterval(autoSave, 30000);
+
+        // Event listeners para campos de entrada
+        document.addEventListener('DOMContentLoaded', function() {
+            // Listeners para campos básicos
+            ['characterName', 'characterClass', 'characterLevel', 'characterRace', 'characterBackground', 'notes'].forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.addEventListener('change', autoSave);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
